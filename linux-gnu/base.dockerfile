@@ -2,6 +2,9 @@
 # layered on top by `spack buildcache push --base-image`. AlmaLinux 8's glibc
 # 2.28 is the floor of whatever CI builds in this image: do not upgrade it here.
 
+# The image pushed by build.sh, for the `image` stage.
+ARG IMAGE=scratch
+
 # build.sh runs in this stage.
 FROM docker.io/library/almalinux:8@sha256:2d0f2eb2a83cc09dbc2eb92fade4dbe8f709628149e81aa00aec70630406603b AS builder
 
@@ -20,6 +23,10 @@ RUN mkdir -p /rootfs/opt/ci/bin \
       ln -s "/opt/view/bin/${exe#*:}" "/rootfs/opt/ci/bin/${exe%%:*}"; \
     done
 
+# `buildcache push --env-view` puts the bin directories of the view on PATH.
+FROM ${IMAGE} AS image
+ENV PATH=/opt/ci/bin:/usr/bin
+
 FROM scratch
 COPY --from=builder /rootfs /
-ENV PATH=/opt/ci/bin:/usr/bin SPACK_PYTHON=/opt/view/bin/python3
+ENV SPACK_PYTHON=/opt/view/bin/python3
