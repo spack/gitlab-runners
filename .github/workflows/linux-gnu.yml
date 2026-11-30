@@ -70,6 +70,11 @@ jobs:
           -e TAG="$TAG-$ARCH" -e PYTHONUNBUFFERED=1 \
           -v "$PWD/spack:/spack" -v "$PWD/spack-packages:/spack-packages" -v "$PWD/linux-gnu:/linux-gnu:ro" \
           builder /linux-gnu/build.sh
+        # PATH of the image, see the `image` stage of base.dockerfile.
+        export IMAGE="$REGISTRY/linux-gnu-cache:$TAG-$ARCH"
+        docker pull -q "$IMAGE"
+        docker build -t "$IMAGE" --target image --build-arg IMAGE -f linux-gnu/base.dockerfile linux-gnu
+        docker push -q "$IMAGE"
 
     - name: Test
       run: |
