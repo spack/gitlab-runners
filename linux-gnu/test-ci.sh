@@ -65,4 +65,6 @@ done
 spack install --fail-fast --no-check-signature $specs
 
 # A stack that requires %c,cxx=llvm for some packages.
-SPACK_ENV="$PWD/packages/stacks/$ML_STACK" spack concretize -j 4 > /dev/null
+export SPACK_ENV="$PWD/packages/stacks/$ML_STACK"
+spack compiler find $V/gcc/bin
+spack concretize -j 4 > /dev/null
