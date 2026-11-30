@@ -15,6 +15,8 @@ on:
     paths:
     - linux-gnu/**
     - .github/workflows/linux-gnu.yml
+  release:
+    types: [published]
 
 permissions: {}
 
@@ -29,6 +31,7 @@ env:
   PACKAGES_REPOSITORY: haampie-llms/spack-packages
   PACKAGES_COMMIT: aba58bf71faa793ed9fa113194b31e3312477ea1
   REGISTRY: ghcr.io/${{ github.repository_owner }}
+  CACHE_REPO: ${{ github.event_name == 'pull_request' && 'linux-gnu-cache-pr' || 'linux-gnu-cache' }}
   TAG: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref_name }}
 
 jobs:
@@ -67,12 +70,12 @@ jobs:
         docker build -t builder --target builder -f linux-gnu/base.dockerfile linux-gnu
         docker build -t "$BASE" -f linux-gnu/base.dockerfile linux-gnu
         docker push "$BASE"
-        docker run --rm -e GITHUB_ACTOR -e GITHUB_TOKEN -e REGISTRY -e TARGET -e BASE \
+        docker run --rm -e GITHUB_ACTOR -e GITHUB_TOKEN -e REGISTRY -e CACHE_REPO -e TARGET -e BASE \
           -e TAG="$TAG-$ARCH" -e PYTHONUNBUFFERED=1 \
           -v "$PWD/spack:/spack" -v "$PWD/spack-packages:/spack-packages" -v "$PWD/linux-gnu:/linux-gnu:ro" \
           builder /linux-gnu/build.sh
-        # PATH of the image, see the `image` stage of base.dockerfile.
-        export IMAGE="$REGISTRY/linux-gnu-cache:$TAG-$ARCH"
+        # Reset PATH using the `image` stage of base.dockerfile.
+        export IMAGE="$REGISTRY/$CACHE_REPO:$TAG-$ARCH"
         docker pull -q "$IMAGE"
         docker build -t "$IMAGE" --target image --build-arg IMAGE -f linux-gnu/base.dockerfile linux-gnu
         docker push -q "$IMAGE"
@@ -81,7 +84,7 @@ jobs:
       run: |
         docker run --rm -e PACKAGES_REPOSITORY -e PACKAGES_COMMIT -e TARGET -e PYTHONUNBUFFERED=1 \
           -v "$PWD/linux-gnu:/linux-gnu:ro" \
-          "$REGISTRY/linux-gnu-cache:$TAG-$ARCH" /linux-gnu/test-ci.sh
+          "$REGISTRY/$CACHE_REPO:$TAG-$ARCH" /linux-gnu/test-ci.sh
 
   image:
     needs: build
@@ -95,6 +98,7 @@ jobs:
       run: |
         echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
         # `spack buildcache push --tag` tags the per-arch images in the cache repository.
-        docker buildx imagetools create \
-          -t "$REGISTRY/linux-gnu:$TAG" -t "$REGISTRY/linux-gnu:$(date -u +%F)-$GITHUB_RUN_ID" \
-          "$REGISTRY/linux-gnu-cache:$TAG-amd64" "$REGISTRY/linux-gnu-cache:$TAG-arm64"
+        set -- -t "$REGISTRY/linux-gnu:$TAG" -t "$REGISTRY/linux-gnu:$(date -u +%F)-$GITHUB_RUN_ID"
+        if [ "$GITHUB_EVENT_NAME" = release ]; then set -- "$@" -t "$REGISTRY/linux-gnu:latest"; fi
+        docker buildx imagetools create "$@" \
+          "$REGISTRY/$CACHE_REPO:$TAG-amd64" "$REGISTRY/$CACHE_REPO:$TAG-arm64"
