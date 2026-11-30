@@ -63,12 +63,13 @@ jobs:
       run: |
         echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
         export BASE="$REGISTRY/linux-gnu-base:$TAG-$ARCH"
+        docker build -t builder --target builder -f linux-gnu/base.dockerfile linux-gnu
         docker build -t "$BASE" -f linux-gnu/base.dockerfile linux-gnu
         docker push "$BASE"
         docker run --rm -e GITHUB_ACTOR -e GITHUB_TOKEN -e REGISTRY -e TARGET -e BASE \
           -e TAG="$TAG-$ARCH" -e PYTHONUNBUFFERED=1 \
           -v "$PWD/spack:/spack" -v "$PWD/spack-packages:/spack-packages" -v "$PWD/linux-gnu:/linux-gnu:ro" \
-          "$BASE" /linux-gnu/build.sh
+          builder /linux-gnu/build.sh
 
     - name: Test
       run: |
