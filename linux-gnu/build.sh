@@ -1,7 +1,6 @@
 #!/bin/sh
-# Runs in the builder stage of base.dockerfile, see .github/workflows/linux-gnu.yml.
-# Inputs: REGISTRY, TAG, TARGET, BASE, GITHUB_ACTOR, GITHUB_TOKEN; mounts: /spack,
-# /spack-packages.
+# Runs in the builder stage of base.dockerfile. Inputs: REGISTRY, TAG, TARGET,
+# BASE, GITHUB_ACTOR, GITHUB_TOKEN; mounts: /spack, /spack-packages.
 set -eu
 
 # AlmaLinux's gcc 8.5 and what Spack needs to run. libstdc++-static (for gcc's

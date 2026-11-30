@@ -11,9 +11,7 @@ ML_STACK="ml-linux-$(uname -m)"
 
 cd "$(mktemp -d)"
 
-# PATH has only what Spack runs itself and what configure scripts take for granted,
-# so that builds cannot use tools they do not depend on. Nothing points builds at
-# the view or at system packages.
+# Builds should not find tools they don't depend on.
 for exe in awk grep sed git patch gpg gpgconf tar gzip bzip2 xz zstd unzip; do
   command -v "$exe"
 done

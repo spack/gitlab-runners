@@ -28,7 +28,7 @@ spack:
   - group: tools
     needs: [gcc]
     specs:
-    # Spack's own dependencies, CI tooling and the basic tools of configure scripts.
+    # Spack's own dependencies and CI tooling.
     - awscli-v2
     - bzip2
     - clingo-bootstrap@spack +optimized
@@ -66,8 +66,7 @@ spack:
   concretizer:
     reuse: false
 
-  # Keep the view's directories out of the image's PATH, PKG_CONFIG_PATH,
-  # ACLOCAL_PATH, etc. (buildcache push --env-view): base.dockerfile sets PATH.
+  # No PATH, PKG_CONFIG_PATH etc. for the view in the image: base.dockerfile sets PATH.
   modules:
     prefix_inspections:: {}
 
