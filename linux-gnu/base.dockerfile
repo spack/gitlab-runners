@@ -17,9 +17,11 @@ RUN dnf install -y --installroot=/rootfs --releasever=8 --setopt=install_weak_de
  && dnf clean all \
  && rm -rf /tmp/rpms /rootfs/var/cache/dnf /rootfs/var/lib/dnf /rootfs/var/lib/rpm
 
-# PATH: what Spack and configure scripts need, the rest of /opt/view isn't on it.
+# PATH: what Spack and configure scripts need, and binutils like a system
+# toolchain. The rest of /opt/view isn't on it.
 RUN mkdir -p /rootfs/opt/ci/bin \
- && for exe in awk:gawk grep sed git patch gpg gpgconf tar gzip bzip2 xz zstd unzip; do \
+ && for exe in awk:gawk grep sed git patch gpg gpgconf tar gzip bzip2 xz zstd unzip \
+      addr2line ar as c++filt ld nm objcopy objdump ranlib readelf size strings strip; do \
       ln -s "/opt/view/bin/${exe#*:}" "/rootfs/opt/ci/bin/${exe%%:*}"; \
     done
 

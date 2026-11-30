@@ -12,10 +12,10 @@ ML_STACK="ml-linux-$(uname -m)"
 cd "$(mktemp -d)"
 
 # Builds should not find tools they don't depend on.
-for exe in awk grep sed git patch gpg gpgconf tar gzip bzip2 xz zstd unzip; do
+for exe in awk grep sed git patch gpg gpgconf tar gzip bzip2 xz zstd unzip ar ld nm ranlib strip; do
   command -v "$exe"
 done
-for exe in python3 python cc gcc clang ld make cmake curl aws file patchelf perl m4 pkg-config xmllint find xargs which ps; do
+for exe in python3 python cc gcc clang make cmake curl aws file patchelf perl m4 pkg-config xmllint find xargs which ps; do
   if command -v "$exe"; then echo "error: $exe is on PATH" >&2; exit 1; fi
 done
 test -z "${PKG_CONFIG_PATH-}${ACLOCAL_PATH-}${CMAKE_PREFIX_PATH-}"
@@ -32,7 +32,7 @@ $V/llvm/bin/clang++ -v -fsyntax-only -x c++ /dev/null 2>&1 | grep 'Selected GCC 
 printf '#include <iostream>\nint main() { std::cout << "hello" << std::endl; }\n' > hello.cpp
 for cxx in $V/gcc/bin/g++ $V/llvm/bin/clang++; do
   $cxx -O2 hello.cpp -o hello
-  $V/bin/readelf -d hello | grep -E 'RPATH|RUNPATH'
+  readelf -d hello | grep -E 'RPATH|RUNPATH'
   ./hello
 done
 
