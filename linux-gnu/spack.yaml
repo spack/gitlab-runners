@@ -34,9 +34,11 @@ spack:
     - clingo-bootstrap@spack +optimized
     - curl
     - file
+    - gawk
     - git
     - gmake
     - gnupg
+    - grep
     - gzip
     - libtree
     - lz4
@@ -44,6 +46,7 @@ spack:
     - patchelf
     - py-boto3
     - python +optimizations
+    - sed
     - tar
     - unzip
     - vim
@@ -62,6 +65,10 @@ spack:
 
   concretizer:
     reuse: false
+
+  # No PATH, PKG_CONFIG_PATH etc. for the view in the image: base.dockerfile sets PATH.
+  modules:
+    prefix_inspections:: {}
 
   repos:
     builtin: /spack-packages/repos/spack_repo/builtin

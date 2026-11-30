@@ -11,20 +11,28 @@ ML_STACK="ml-linux-$(uname -m)"
 
 cd "$(mktemp -d)"
 
-for exe in python3 gcc g++ gfortran clang clang++ ld.lld ld ar git curl gpg aws make tar xz zstd unzip patch patchelf file; do
+# Builds should not find tools they don't depend on.
+for exe in awk grep sed git patch gpg gpgconf tar gzip bzip2 xz zstd unzip; do
   command -v "$exe"
 done
-aws --version
+for exe in python3 python cc gcc clang ld make cmake curl aws file patchelf perl m4 pkg-config xmllint find xargs which ps; do
+  if command -v "$exe"; then echo "error: $exe is on PATH" >&2; exit 1; fi
+done
+test -z "${PKG_CONFIG_PATH-}${ACLOCAL_PATH-}${CMAKE_PREFIX_PATH-}"
+test ! -e /usr/lib64/libcrypt.so
+
+V=/opt/view
+$V/bin/aws --version
 # spack buildcache update-index uses put_object(IfMatch=...): botocore >= 1.35.70
-python3 -c 'import clingo, boto3, botocore.session as s; assert "IfMatch" in s.get_session().get_service_model("s3").operation_model("PutObject").input_shape.members'
+"$SPACK_PYTHON" -c 'import clingo, boto3, botocore.session as s; assert "IfMatch" in s.get_session().get_service_model("s3").operation_model("PutObject").input_shape.members'
 
 # clang uses Spack's gcc@14, as there is no system gcc. Both compilers must rpath
 # its runtime libraries: the loader otherwise picks AlmaLinux's older libstdc++.
-clang++ -v -fsyntax-only -x c++ /dev/null 2>&1 | grep 'Selected GCC installation'
+$V/llvm/bin/clang++ -v -fsyntax-only -x c++ /dev/null 2>&1 | grep 'Selected GCC installation'
 printf '#include <iostream>\nint main() { std::cout << "hello" << std::endl; }\n' > hello.cpp
-for cxx in g++ clang++; do
+for cxx in $V/gcc/bin/g++ $V/llvm/bin/clang++; do
   $cxx -O2 hello.cpp -o hello
-  readelf -d hello | grep -E 'RPATH|RUNPATH'
+  $V/bin/readelf -d hello | grep -E 'RPATH|RUNPATH'
   ./hello
 done
 
@@ -42,7 +50,7 @@ export PATH="$PWD/spack/bin:$PATH" SPACK_DISABLE_LOCAL_CONFIG=1 SPACK_USER_CACHE
 
 # Generate job: concretize the stack with the image's compilers and clingo.
 export SPACK_ENV="$PWD/packages/stacks/$STACK"
-spack compiler find
+spack compiler find $V/gcc/bin
 spack audit configs
 spack concretize -j 4 > /dev/null
 test ! -d "$SPACK_USER_CACHE_PATH/bootstrap/store"
