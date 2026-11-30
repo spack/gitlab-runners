@@ -20,6 +20,7 @@ for exe in python3 python cc gcc clang make cmake curl aws file patchelf perl m4
 done
 test -z "${PKG_CONFIG_PATH-}${ACLOCAL_PATH-}${CMAKE_PREFIX_PATH-}"
 test ! -e /usr/lib64/libcrypt.so
+test -s /etc/pki/tls/certs/ca-bundle.crt -a -s /etc/ssl/certs/ca-bundle.crt
 
 V=/opt/view
 $V/bin/aws --version

@@ -25,6 +25,11 @@ RUN mkdir -p /rootfs/opt/ci/bin \
       ln -s "/opt/view/bin/${exe#*:}" "/rootfs/opt/ci/bin/${exe%%:*}"; \
     done
 
+# The system CA bundle, for e.g. go's module downloads.
+RUN mkdir -p /rootfs/etc/pki/tls/certs /rootfs/etc/ssl \
+ && ln -s /opt/view/share/cacert.pem /rootfs/etc/pki/tls/certs/ca-bundle.crt \
+ && ln -s ../pki/tls/certs /rootfs/etc/ssl/certs
+
 # `buildcache push --env-view` puts the bin directories of the view on PATH.
 FROM ${IMAGE} AS image
 ENV PATH=/opt/ci/bin:/usr/bin

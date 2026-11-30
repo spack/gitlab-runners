@@ -31,6 +31,7 @@ spack:
     # Spack's own dependencies and CI tooling.
     - awscli-v2
     - bzip2
+    - ca-certificates-mozilla
     - clingo-bootstrap@spack +optimized
     - curl
     - file
