@@ -26,9 +26,11 @@ RUN mkdir -p /rootfs/opt/ci/bin \
       ln -s "/opt/view/bin/${exe#*:}" "/rootfs/opt/ci/bin/${exe%%:*}"; \
     done
 
-# Override PATH set by `spack buildcache push --env-view`.
+# Override PATH set by `spack buildcache push --env-view`, and add the compiler
+# configs written by build.sh (build context `out`).
 FROM ${IMAGE} AS image
 ENV PATH=/opt/ci/bin:/usr/bin
+COPY --from=out gcc.yaml llvm.yaml /opt/ci/
 
 FROM scratch
 COPY --from=builder /rootfs /

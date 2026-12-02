@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs in the builder stage of base.dockerfile. Inputs: REGISTRY, CACHE_REPO,
-# TAG, TARGET, BASE, GITHUB_ACTOR, GITHUB_TOKEN; mounts: /spack, /spack-packages.
+# TAG, TARGET, BASE, GITHUB_ACTOR, GITHUB_TOKEN; mounts: /spack, /spack-packages,
+# /out (writes gcc.yaml and llvm.yaml there).
 set -eu
 
 # AlmaLinux's gcc 8.5 and what Spack needs to run. libstdc++-static (for gcc's
@@ -30,6 +31,39 @@ spack concretize
 # A package's own `require` would take precedence over the one for `all`.
 test "$(spack --color=never find -c --format '{target}' | awk '!/^==>/ && NF {print $NF}' | sort -u)" = "$TARGET"
 spack install --fail-fast
+
+# Compiler configs for CI, with the install prefixes rather than the view as external
+# prefixes, so that their hashes change when the compilers do.
+fmt() { spack --color=never find --format "$1" "$2" | awk '!/^==>/ && NF'; }
+gcc=$(fmt '{prefix}' gcc@14)
+llvm=$(fmt '{prefix}' llvm)
+cat > /out/gcc.yaml <<YAML
+packages:
+  gcc:
+    externals:
+    - spec: $(fmt '{name}{@version} {variants.languages}' gcc@14)
+      prefix: $gcc
+      extra_attributes:
+        compilers:
+          c: $gcc/bin/gcc
+          cxx: $gcc/bin/g++
+          fortran: $gcc/bin/gfortran
+YAML
+cat > /out/llvm.yaml <<YAML
+packages:
+  llvm:
+    externals:
+    - spec: $(fmt '{name}{@version}{variants.clang}{variants.flang}{variants.lld}{variants.lldb}' llvm)
+      prefix: $llvm
+      dependencies:
+      - spec: $(fmt '{name}{@version}' gcc@14)
+        deptypes: build
+        virtuals: c,cxx
+      extra_attributes:
+        compilers:
+          c: $llvm/bin/clang
+          cxx: $llvm/bin/clang++
+YAML
 
 # Push the image (base, runtime closure layers, and view) to the cache repository.
 spack buildcache push --without-build-dependencies --base-image "$BASE" --tag "$TAG" --env-view cache

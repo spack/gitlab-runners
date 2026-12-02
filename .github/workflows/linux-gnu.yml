@@ -29,7 +29,7 @@ env:
   SPACK_COMMIT: 39b4f2fd9d0f7d0baa18c0e6b0a0985f83cd5cd2
   # For now a fork, with the linux-gnu CI changes and fixes that are not upstream yet.
   PACKAGES_REPOSITORY: haampie-llms/spack-packages
-  PACKAGES_COMMIT: 39ca5715c23004437be501d3f02e47c93a78bf59
+  PACKAGES_COMMIT: 60aeacaffdf4cce3a3d73b843d87d319e0c783a7
   REGISTRY: ghcr.io/${{ github.repository_owner }}
   CACHE_REPO: ${{ github.event_name == 'pull_request' && 'linux-gnu-cache-pr' || 'linux-gnu-cache' }}
   TAG: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref_name }}
@@ -70,14 +70,16 @@ jobs:
         docker build -t builder --target builder -f linux-gnu/base.dockerfile linux-gnu
         docker build -t "$BASE" -f linux-gnu/base.dockerfile linux-gnu
         docker push "$BASE"
+        mkdir out
         docker run --rm -e GITHUB_ACTOR -e GITHUB_TOKEN -e REGISTRY -e CACHE_REPO -e TARGET -e BASE \
           -e TAG="$TAG-$ARCH" -e PYTHONUNBUFFERED=1 \
           -v "$PWD/spack:/spack" -v "$PWD/spack-packages:/spack-packages" -v "$PWD/linux-gnu:/linux-gnu:ro" \
-          builder /linux-gnu/build.sh
+          -v "$PWD/out:/out" builder /linux-gnu/build.sh
         # Reset PATH using the `image` stage of base.dockerfile.
         export IMAGE="$REGISTRY/$CACHE_REPO:$TAG-$ARCH"
         docker pull -q "$IMAGE"
-        docker build -t "$IMAGE" --target image --build-arg IMAGE -f linux-gnu/base.dockerfile linux-gnu
+        docker build -t "$IMAGE" --target image --build-arg IMAGE --build-context out=out \
+          -f linux-gnu/base.dockerfile linux-gnu
         docker push -q "$IMAGE"
 
     - name: Test

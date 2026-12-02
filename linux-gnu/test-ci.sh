@@ -22,6 +22,9 @@ test -z "${PKG_CONFIG_PATH-}${ACLOCAL_PATH-}${CMAKE_PREFIX_PATH-}"
 test ! -e /usr/lib64/libcrypt.so
 
 V=/opt/view
+# The compiler configs that CI includes point at the install prefixes, not the view.
+grep -q "prefix: /opt/spack/" /opt/ci/gcc.yaml
+grep -q "prefix: /opt/spack/" /opt/ci/llvm.yaml
 $V/bin/aws --version
 # spack buildcache update-index uses put_object(IfMatch=...): botocore >= 1.35.70
 "$SPACK_PYTHON" -c 'import clingo, boto3, botocore.session as s; assert "IfMatch" in s.get_session().get_service_model("s3").operation_model("PutObject").input_shape.members'
@@ -50,7 +53,6 @@ export PATH="$PWD/spack/bin:$PATH" SPACK_DISABLE_LOCAL_CONFIG=1 SPACK_USER_CACHE
 
 # Generate job: concretize the stack with the image's compilers and clingo.
 export SPACK_ENV="$PWD/packages/stacks/$STACK"
-spack compiler find $V/gcc/bin
 spack audit configs
 spack concretize -j 4 > /dev/null
 test ! -d "$SPACK_USER_CACHE_PATH/bootstrap/store"
@@ -66,5 +68,4 @@ spack install --fail-fast --no-check-signature $specs
 
 # A stack that requires %c,cxx=llvm for some packages.
 export SPACK_ENV="$PWD/packages/stacks/$ML_STACK"
-spack compiler find $V/gcc/bin
 spack concretize -j 4 > /dev/null
