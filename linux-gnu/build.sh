@@ -64,6 +64,9 @@ packages:
           c: $llvm/bin/clang
           cxx: $llvm/bin/clang++
 YAML
+# Also gcc, so that llvm's dependency resolves within the file: `spack compiler find`
+# reads each configuration scope on its own.
+tail -n +2 /out/gcc.yaml >> /out/llvm.yaml
 
 # Push the image (base, runtime closure layers, and view) to the cache repository.
 spack buildcache push --without-build-dependencies --base-image "$BASE" --tag "$TAG" --env-view cache
