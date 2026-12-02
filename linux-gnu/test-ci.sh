@@ -53,6 +53,7 @@ export PATH="$PWD/spack/bin:$PATH" SPACK_DISABLE_LOCAL_CONFIG=1 SPACK_USER_CACHE
 
 # Generate job: concretize the stack with the image's compilers and clingo.
 export SPACK_ENV="$PWD/packages/stacks/$STACK"
+spack compiler find
 spack audit configs
 spack concretize -j 4 > /dev/null
 test ! -d "$SPACK_USER_CACHE_PATH/bootstrap/store"
@@ -68,4 +69,5 @@ spack install --fail-fast --no-check-signature $specs
 
 # A stack that requires %c,cxx=llvm for some packages.
 export SPACK_ENV="$PWD/packages/stacks/$ML_STACK"
+spack compiler find
 spack concretize -j 4 > /dev/null
