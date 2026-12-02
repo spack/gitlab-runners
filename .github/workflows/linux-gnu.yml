@@ -26,10 +26,10 @@ concurrency:
 
 env:
   SPACK_REPOSITORY: spack/spack
-  SPACK_COMMIT: 7188f9d6e0f345d023d1f947401eeaaf5ced9f5f
+  SPACK_COMMIT: 39b4f2fd9d0f7d0baa18c0e6b0a0985f83cd5cd2
   # For now a fork, with the linux-gnu CI changes and fixes that are not upstream yet.
   PACKAGES_REPOSITORY: haampie-llms/spack-packages
-  PACKAGES_COMMIT: aba58bf71faa793ed9fa113194b31e3312477ea1
+  PACKAGES_COMMIT: 39ca5715c23004437be501d3f02e47c93a78bf59
   REGISTRY: ghcr.io/${{ github.repository_owner }}
   CACHE_REPO: ${{ github.event_name == 'pull_request' && 'linux-gnu-cache-pr' || 'linux-gnu-cache' }}
   TAG: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref_name }}
