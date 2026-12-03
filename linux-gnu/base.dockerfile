@@ -21,7 +21,7 @@ RUN dnf install -y --installroot=/rootfs --releasever=8 --setopt=install_weak_de
 # Expose only binutils and the tools Spack and configure scripts expect on PATH,
 # not all of /opt/view.
 RUN mkdir -p /rootfs/opt/ci/bin \
- && for exe in awk:gawk grep sed git patch gpg gpgconf tar gzip bzip2 xz zstd unzip \
+ && for exe in awk:gawk grep egrep fgrep sed git patch gpg gpgconf tar gzip bzip2 xz zstd unzip \
       addr2line ar as c++filt ld nm objcopy objdump ranlib readelf size strings strip; do \
       ln -s "/opt/view/bin/${exe#*:}" "/rootfs/opt/ci/bin/${exe%%:*}"; \
     done
