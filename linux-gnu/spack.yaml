@@ -1,10 +1,8 @@
 # Tools for Spack's GitLab CI on linux. gcc@14 is built with AlmaLinux 8's gcc 8.5,
 # everything else with gcc@14 (its binutils compress debug info by default).
 spack:
-  # Last layer of the image; PATH etc. refer to it (buildcache push --env-view).
-  # The compilers get their own prefix: `spack compiler find` would otherwise
-  # register them with the whole view as prefix, and builds would find the
-  # image's tools as dependencies.
+  # Last layer of the image (buildcache push --env-view). The compilers get their
+  # own prefix, which keeps them out of /opt/view/bin: jobs may put that on PATH.
   view:
     default:
       root: /opt/view
