@@ -23,11 +23,17 @@ checkout spack "$SPACK_CHECKOUT_REPO" "$SPACK_CHECKOUT_VERSION"
 
 export PATH="$PWD/spack/bin:$PATH" SPACK_DISABLE_LOCAL_CONFIG=1 SPACK_USER_CACHE_PATH="$PWD/user-cache"
 
+# Fail rather than hang on a slow solve (seconds per solve).
+timeout=concretizer:timeout:120
+
 # Generate job: concretize the stack with the image's compilers and clingo.
+# The image's compilers are not on PATH: add its configs, which spack-packages'
+# CI does not include yet.
 export SPACK_ENV="$PWD/packages/stacks/$STACK"
+spack config add -f /opt/ci/gcc.yaml
 spack compiler find
 spack audit configs
-spack concretize -j 4 > /dev/null
+spack -c $timeout concretize -j 4 > /dev/null
 test ! -d "$SPACK_USER_CACHE_PATH/bootstrap/store"
 
 # Build jobs: a sample of the stack, in CI's padded install tree with the
@@ -41,5 +47,6 @@ spack install --fail-fast --no-check-signature $specs
 
 # A stack that requires %c,cxx=llvm for some packages.
 export SPACK_ENV="$PWD/packages/stacks/$ML_STACK"
+spack config add -f /opt/ci/llvm.yaml
 spack compiler find
-spack concretize -j 4 > /dev/null
+spack -c $timeout concretize -j 4 > /dev/null
