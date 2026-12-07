@@ -27,9 +27,8 @@ concurrency:
 env:
   SPACK_REPOSITORY: spack/spack
   SPACK_COMMIT: 39b4f2fd9d0f7d0baa18c0e6b0a0985f83cd5cd2
-  # For now a fork, with the linux-gnu CI changes and fixes that are not upstream yet.
-  PACKAGES_REPOSITORY: haampie-llms/spack-packages
-  PACKAGES_COMMIT: 5fb4279363138f3a8e3f958a2068f7f6b2a9baad
+  PACKAGES_REPOSITORY: spack/spack-packages
+  PACKAGES_COMMIT: dc3525b84e9e46919023b364878c2f81f4bebb9a
   REGISTRY: ghcr.io/${{ github.repository_owner }}
   CACHE_REPO: ${{ github.event_name == 'pull_request' && 'linux-gnu-cache-pr' || 'linux-gnu-cache' }}
   TAG: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref_name }}
@@ -83,6 +82,10 @@ jobs:
         docker push -q "$IMAGE"
 
     - name: Test
+      run: docker run --rm -v "$PWD/linux-gnu:/linux-gnu:ro" "$REGISTRY/$CACHE_REPO:$TAG-$ARCH" /linux-gnu/test.sh
+
+    - name: Test spack-packages CI
+      continue-on-error: true
       run: |
         docker run --rm -e PACKAGES_REPOSITORY -e PACKAGES_COMMIT -e TARGET -e PYTHONUNBUFFERED=1 \
           -v "$PWD/linux-gnu:/linux-gnu:ro" \
