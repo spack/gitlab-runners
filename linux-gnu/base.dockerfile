@@ -9,10 +9,11 @@ ARG IMAGE=scratch
 FROM docker.io/library/almalinux:8@sha256:2d0f2eb2a83cc09dbc2eb92fade4dbe8f709628149e81aa00aec70630406603b AS builder
 
 # Runtime base: bash, coreutils, glibc. Install glibc-devel without its
-# dependencies to avoid pulling in libxcrypt-devel and pkgconf.
+# dependencies to avoid pulling in libxcrypt-devel and pkgconf, and without the
+# i686 multilib packages that `dnf download` also fetches on x86_64.
 RUN dnf install -y --installroot=/rootfs --releasever=8 --setopt=install_weak_deps=False \
       --setopt=tsflags=nodocs bash coreutils-single glibc-minimal-langpack \
- && dnf download -y --destdir=/tmp/rpms glibc-devel glibc-headers kernel-headers \
+ && dnf download -y --destdir=/tmp/rpms --arch "$(uname -m)" glibc-devel glibc-headers kernel-headers \
  && rpm --root=/rootfs --checksig /tmp/rpms/*.rpm \
  && rpm --root=/rootfs --install --nodeps --excludedocs /tmp/rpms/*.rpm \
  && dnf clean all \
