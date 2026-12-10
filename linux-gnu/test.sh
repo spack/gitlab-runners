@@ -18,7 +18,6 @@ V=/opt/view
 # The compiler configs that CI includes point at the install prefixes, not the view.
 grep -q "prefix: /opt/spack/" /opt/ci/gcc.yaml
 grep -q "prefix: /opt/spack/" /opt/ci/llvm.yaml
-$V/bin/aws --version
 # spack buildcache update-index uses put_object(IfMatch=...): botocore >= 1.35.70
 "$SPACK_PYTHON" -c 'import clingo, boto3, botocore.session as s; assert "IfMatch" in s.get_session().get_service_model("s3").operation_model("PutObject").input_shape.members'
 

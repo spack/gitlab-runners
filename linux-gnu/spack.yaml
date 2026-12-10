@@ -27,7 +27,6 @@ spack:
     needs: [gcc]
     specs:
     # Spack's own dependencies and CI tooling.
-    - awscli-v2
     - bzip2
     - clingo-bootstrap@spack +optimized
     - curl
