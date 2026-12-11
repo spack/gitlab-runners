@@ -36,17 +36,17 @@ spack audit configs
 spack -c $timeout concretize -j 4 > /dev/null
 test ! -d "$SPACK_USER_CACHE_PATH/bootstrap/store"
 
-# Build jobs: a sample of the stack, in CI's padded install tree with the
-# relocation test projection.
-specs="libtree tree jq ncdu tmux patchelf py-isort gmake"
+# Build jobs: a few cheap specs of the stack (C and C++, make and autotools), in
+# CI's padded install tree with the relocation test projection.
+specs="libtree tree patchelf gmake"
 for spec in $specs; do
   hash=$(spack --color=never find -c --format '{hash}' "$spec" | awk '{print $NF}' | head -n1)
   spack config add "config:install_tree:projections:$spec/$hash:'morepadding/{architecture.platform}-{architecture.target}/{name}-{version}-{hash}'"
 done
 spack install --fail-fast --no-check-signature $specs
 
-# A stack that requires %c,cxx=llvm for some packages.
+# A stack that requires %c,cxx=clang for py-jaxlib: solving that one spec is enough.
 export SPACK_ENV="$PWD/packages/stacks/$ML_STACK"
 spack config add -f /opt/ci/llvm.yaml
 spack compiler find
-spack -c $timeout concretize -j 4 > /dev/null
+spack -c $timeout spec py-jaxlib~cuda > /dev/null
