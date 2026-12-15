@@ -36,14 +36,12 @@ spack:
     - gnupg
     - grep
     - gzip
-    - libtree
     - patch
     - py-boto3
     - python +optimizations
     - sed
     - tar
     - unzip
-    - vim
     - xz
     - zstd
     # clang, for stacks that require `%c,cxx=llvm` (py-jaxlib, py-tensorflow).
