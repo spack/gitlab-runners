@@ -30,7 +30,6 @@ spack:
     - bzip2
     - clingo-bootstrap@spack +optimized
     - curl
-    - file
     - gawk
     - git
     - gnupg
