@@ -14,7 +14,7 @@ spack:
   specs:
   - group: gcc
     specs:
-    - gcc@14 +binutils +profiled build_type=Release languages=c,c++,fortran
+    - gcc@14 +binutils +lto +profiled build_type=Release languages=c,c++,fortran
     - binutils +ld +gas +plugins ~libiberty
     override:
       packages:
