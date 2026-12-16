@@ -45,7 +45,8 @@ spack:
     - zstd
     # clang, for stacks that require `%c,cxx=llvm` (py-jaxlib, py-tensorflow).
     # ~link_llvm_dylib statically links LLVM into every tool: a 3.4 GB layer.
-    - llvm@23 +clang +lld +link_llvm_dylib ~lldb ~libomptarget ~offload ~python
+    # +clang_tools_extra adds clangd, clang-tidy and their static libraries: 600 MB.
+    - llvm@23 +clang +lld +link_llvm_dylib ~clang_tools_extra ~lldb ~libomptarget ~offload ~python
     # Not `require`: that would also apply to gcc@14 itself.
     override:
       packages:
