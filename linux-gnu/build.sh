@@ -53,7 +53,7 @@ cat > /out/llvm.yaml <<YAML
 packages:
   llvm:
     externals:
-    - spec: $(fmt '{name}{@version}{variants.clang}{variants.flang}{variants.lld}{variants.lldb}' llvm)
+    - spec: $(fmt '{name}{@version}{variants.clang}{variants.clang_tools_extra}{variants.flang}{variants.lld}{variants.lldb}' llvm)
       prefix: $llvm
       dependencies:
       - spec: $(fmt '{name}{@version}' gcc@14)

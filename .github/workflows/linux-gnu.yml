@@ -28,7 +28,7 @@ env:
   SPACK_REPOSITORY: spack/spack
   SPACK_COMMIT: 39b4f2fd9d0f7d0baa18c0e6b0a0985f83cd5cd2
   PACKAGES_REPOSITORY: spack/spack-packages
-  PACKAGES_COMMIT: dc3525b84e9e46919023b364878c2f81f4bebb9a
+  PACKAGES_COMMIT: 2f59faaab1eaaaee426b899cfc5ca0925c9c1cdb
   REGISTRY: ghcr.io/${{ github.repository_owner }}
   CACHE_REPO: ${{ github.event_name == 'pull_request' && 'linux-gnu-cache-pr' || 'linux-gnu-cache' }}
   TAG: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref_name }}
