@@ -84,12 +84,12 @@ jobs:
     - name: Test
       run: docker run --rm -v "$PWD/linux-gnu:/linux-gnu:ro" "$REGISTRY/$CACHE_REPO:$TAG-$ARCH" /linux-gnu/test.sh
 
-    - name: Test spack-packages CI
-      continue-on-error: true
+    - name: Test Spack
+      timeout-minutes: 15
       run: |
-        docker run --rm -e PACKAGES_REPOSITORY -e PACKAGES_COMMIT -e TARGET -e PYTHONUNBUFFERED=1 \
-          -v "$PWD/linux-gnu:/linux-gnu:ro" \
-          "$REGISTRY/$CACHE_REPO:$TAG-$ARCH" /linux-gnu/test-ci.sh
+        docker run --rm -e TARGET -e PYTHONUNBUFFERED=1 \
+          -v "$PWD/spack:/spack" -v "$PWD/spack-packages:/spack-packages" -v "$PWD/linux-gnu:/linux-gnu:ro" \
+          "$REGISTRY/$CACHE_REPO:$TAG-$ARCH" /linux-gnu/test-spack.sh
 
   image:
     needs: build
