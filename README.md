@@ -9,8 +9,8 @@ environment on top of AlmaLinux 8 (glibc 2.28).
   stage and pushes it as an image with
   `spack buildcache push --base-image <base> --tag <tag> --env-view`.
 - [`linux-gnu/test.sh`](linux-gnu/test.sh): checks PATH, compilers and CI tools of the image.
-- [`linux-gnu/test-ci.sh`](linux-gnu/test-ci.sh): concretizes and partly builds a
-  spack-packages CI stack in the image. Allowed to fail, as it depends on spack-packages.
+- [`linux-gnu/test-spack.sh`](linux-gnu/test-spack.sh): smoke test that concretizes and
+  builds a small package with gcc and with clang, using Spack in the image.
 
 [`.github/workflows/linux-gnu.yml`](.github/workflows/linux-gnu.yml) runs this on
 x86_64 and aarch64 runners and publishes multi-arch images to `ghcr.io/spack/linux-gnu`
